@@ -1421,10 +1421,30 @@ extension SwiftHealthKitReporterPlugin {
             )
             return
         }
-        let predicate = NSPredicate.samplesPredicate(
+        let datePredicate = NSPredicate.samplesPredicate(
             startDate: Date.make(from: startTimestamp),
             endDate: Date.make(from: endTimestamp)
         )
+        let predicate: NSPredicate
+        if let syncIdentifiersArgument = arguments["syncIdentifiers"] {
+            guard let syncIdentifiers = syncIdentifiersArgument as? [String] else {
+                throwParsingArgumentsError(result: result, arguments: arguments)
+                return
+            }
+            guard !syncIdentifiers.isEmpty else {
+                result(["status": true, "count": 0])
+                return
+            }
+            let syncPredicate = HKQuery.predicateForObjects(
+                withMetadataKey: HKMetadataKeySyncIdentifier,
+                allowedValues: syncIdentifiers
+            )
+            predicate = NSCompoundPredicate(
+                andPredicateWithSubpredicates: [datePredicate, syncPredicate]
+            )
+        } else {
+            predicate = datePredicate
+        }
         reporter.writer.deleteObjects(
             of: type,
             predicate: predicate
