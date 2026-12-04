@@ -645,12 +645,16 @@ class HealthKitReporter {
     return await _methodChannel.invokeMethod('delete', arguments);
   }
 
-  /// Deletes all objects related to [identifier] with [predicate].
+  /// Deletes objects of type [identifier] that match [predicate].
   ///
+  /// When [syncIdentifiers] is provided, only objects with a matching
+  /// HealthKit sync identifier are deleted. An empty list deletes nothing.
   static Future<dynamic> deleteObjects(
-      String identifier, Predicate predicate) async {
+      String identifier, Predicate predicate,
+      {List<String>? syncIdentifiers}) async {
     final arguments = <String, dynamic>{
       'identifier': identifier,
+      if (syncIdentifiers != null) 'syncIdentifiers': syncIdentifiers,
     };
     arguments.addAll(predicate.map);
     return await _methodChannel.invokeMethod('deleteObjects', arguments);
